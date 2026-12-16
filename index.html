@@ -240,8 +240,10 @@
   #gl{position:absolute;inset:0}
   #gl canvas{display:block;touch-action:none;cursor:grab}
   #gl canvas:active{cursor:grabbing}
-  .vignette{position:absolute;inset:0;pointer-events:none;
+  .vignette{position:absolute;inset:0;pointer-events:none;transition:opacity .3s;
     background:radial-gradient(ellipse at 50% 42%,transparent 58%,rgba(20,16,8,.16) 100%)}
+  .row.disabled,.check.disabled{opacity:.42}
+  .row.disabled input,.check.disabled input{cursor:not-allowed}
   .hint{position:absolute;top:14px;left:50%;transform:translateX(-50%);pointer-events:none;
     background:rgba(22,22,26,.72);color:#f2efe8;font-size:12.5px;padding:7px 14px;border-radius:999px;
     backdrop-filter:blur(6px);white-space:nowrap}
@@ -277,7 +279,7 @@
 <aside id="panel">
   <div class="lead">
     <h1>把平面展開圖，<br>立成立體包裝。</h1>
-    <p>上傳包裝展開圖即可生成 3D 紙盒，先在預設攝影棚裡檢查，再挑我們搭好的 3D 空間場景——森林溫室、陽光客廳或未來展廳，含地板、布景、四周牆面與天花板，在光影下自由翻轉檢查每個面。</p>
+    <p>上傳包裝展開圖即可生成 3D 紙盒，先在預設攝影棚或純淨棚拍（無光影）裡檢查包裝本色，再挑我們搭好的 3D 空間場景——森林溫室、陽光客廳或未來展廳，含地板、布景、四周牆面與天花板，自由翻轉檢查每個面。</p>
     <div class="steps"><span><b>1</b>上傳包裝</span><span><b>2</b>設定長寬高</span><span><b>3</b>拉線對位</span><span><b>4</b>選擇 3D 空間</span><span><b>5</b>下載成品圖</span></div>
   </div>
 
@@ -399,11 +401,15 @@
   <!-- 4 3d space scenes -->
   <section>
     <h2><span class="no">四</span>3D 空間背景</h2>
-    <p class="sub">開啟頁面先進預設攝影棚；想換氣氛，再點下方 3 個我們預先搭好的 3D 空間（森林、居家、科技，之後再補 2 個）。每個場景都有地板、布景、四周牆面與天花板，光影與真實陰影會跟著翻轉一起動；想回來時，點最上面那張卡就直接回到預設攝影棚。</p>
+    <p class="sub">開啟頁面先進預設攝影棚；想不受光影干擾、看清包裝本色與文字，點「純淨棚拍（無光影）」——純色無縫背景、光線均勻平坦、完全沒有陰影。想換氣氛，再點下方 3 個我們預先搭好的 3D 空間（森林、居家、科技，之後再補 2 個），每個場景都有地板、布景、四周牆面與天花板；想回攝影棚時，點最上面那張卡即可。</p>
     <div class="sceneCards" id="sceneCards" role="group" aria-label="選擇 3D 空間場景">
       <button type="button" class="studioCard" data-scene="studio" aria-pressed="true" aria-label="回到預設攝影棚場景">
         <svg viewBox="0 0 160 76" preserveAspectRatio="none" aria-hidden="true"><rect width="160" height="76" fill="#f0ece1"/><path d="M0 58q80-14 160 0v18H0z" fill="#e2dbcb"/><path d="M34 58q46-9 92 0" fill="none" stroke="#c9bfa8" stroke-width="2"/><g><path d="M22 16l16 6-4 18-16-6z" fill="#2b2b30"/><path d="M26 20l9 3.4L32.6 35l-9-3.4z" fill="#fff6df"/><path d="M30 40v22M30 62l-9 8M30 62l9 8M30 62v9" stroke="#3a3a40" stroke-width="2.4" fill="none"/></g><g><path d="M138 16l-16 6 4 18 16-6z" fill="#2b2b30"/><path d="M134 20l-9 3.4 2.4 11.6 9-3.4z" fill="#fff6df"/><path d="M130 40v22M130 62l-9 8M130 62l9 8M130 62v9" stroke="#3a3a40" stroke-width="2.4" fill="none"/></g><rect x="62" y="7" width="36" height="7" rx="2" fill="#fff6df" stroke="#3a3a40" stroke-width="2"/><ellipse cx="80" cy="63" rx="17" ry="4.5" fill="#cfc5ae"/><rect x="71" y="42" width="18" height="20" rx="1.5" fill="#173f35"/><rect x="71" y="42" width="18" height="5" fill="#c9a45c"/></svg>
         <span class="tx"><span class="lb">預設攝影棚</span><span class="ds">之前的預設棚景・無縫背景牆＋柔光箱</span><span class="back">↩ 點這裡直接回到攝影棚</span></span>
+      </button>
+      <button type="button" class="studioCard pureCard" data-scene="pure" aria-pressed="false" aria-label="切換到純淨棚拍無光影場景">
+        <svg viewBox="0 0 160 76" preserveAspectRatio="none" aria-hidden="true"><rect width="160" height="76" fill="#f5f3ee"/><path d="M0 62q80-10 160 0v14H0z" fill="#ece8de"/><path d="M0 62q80-10 160 0" fill="none" stroke="#ddd6c6" stroke-width="1.6"/><polygon points="68,30 78,23 103,23 93,30" fill="#c9a45c"/><polygon points="93,30 103,23 103,57 93,64" fill="#26584a"/><rect x="68" y="30" width="25" height="34" fill="#173f35"/><rect x="74" y="38" width="13" height="3.4" fill="#f3ead8"/><rect x="74" y="45" width="13" height="2.2" fill="#c9a45c"/><rect x="74" y="50" width="9" height="2.2" fill="#f3ead8" opacity=".75"/></svg>
+        <span class="tx"><span class="lb">純淨棚拍（無光影）</span><span class="ds">原本的棚拍版・純色無縫背景、光線均勻平坦，沒有棚燈與陰影</span><span class="back">無陰影・最適合檢查包裝本色與文字</span></span>
       </button>
       <button type="button" data-scene="forest" aria-pressed="false">
         <svg viewBox="0 0 160 62" preserveAspectRatio="none" aria-hidden="true"><rect width="160" height="62" fill="#b9d6b8"/><rect y="44" width="160" height="18" fill="#7a5c3e"/><path d="M0 44h160" stroke="#5d4630" stroke-width="2"/><g fill="#2e5d3a"><circle cx="26" cy="20" r="17"/><circle cx="52" cy="13" r="13"/><circle cx="118" cy="15" r="15"/><circle cx="142" cy="24" r="14"/></g><g stroke="#4a3826" stroke-width="4"><path d="M28 44V24M120 44V26"/></g><path d="M62 0 96 44h14L84 0z" fill="#fff3c4" opacity=".55"/><path d="M0 8h160M20 0v44M140 0v44" stroke="#3c4a3a" stroke-width="3" fill="none"/></svg>
@@ -454,7 +460,7 @@
 
 <main id="stage">
   <div id="gl" aria-label="3D 包裝預覽畫面，可拖曳旋轉"></div>
-  <div class="vignette"></div>
+  <div class="vignette" id="vignette"></div>
   <div class="hint">拖曳翻轉 · 滾輪縮放</div>
   <div id="toast" role="status"></div>
   <div id="err" role="alert"></div>
@@ -1150,16 +1156,21 @@ function hexToRgb(h){var n=parseInt(h.slice(1),16);return [n>>16&255,n>>8&255,n&
 function rgbCss(r,g,b){return 'rgb('+Math.round(r)+','+Math.round(g)+','+Math.round(b)+')';}
 /* ---------------- 3D space scenes ----------------
    The default photo studio (the original preset scene, one click away
-   at the top of the scene picker) plus three built-in rooms (forest
-   greenhouse / sunny living room / tech showroom), each with floor,
-   set dressing, surrounding walls and a ceiling, lit with real
-   shadows. Two more scenes are planned; add them to SCENES + a
+   at the top of the scene picker), its flat-lit sibling the pure
+   studio (seamless backdrop, even light, no shadows at all — for
+   checking true packaging colours), plus three built-in rooms
+   (forest greenhouse / sunny living room / tech showroom), each with
+   floor, set dressing, surrounding walls and a ceiling, lit with
+   real shadows. Two more scenes are planned; add them to SCENES + a
    builder and a card in the panel. */
 var RW=8.5, RBACK=-6, RFRONT=8, RCEIL=6.2;
 var SCENES={
   studio:{name:'預設攝影棚',desc:'<b>預設攝影棚</b>：之前的預設棚景——米白無縫背景牆、左右柔光箱與頂光，乾淨柔和、最能看清包裝本色。切換到其他場景後，點上方「預設攝影棚」卡片即可一鍵回到這裡。',
     bg:'#efece3',fog:'#e6dfd0',pedestal:'#ddd5c4',ring:'#c9a45c',ringGlow:'#8a6b2e',
     key:'#fff4e0',angle:-38,elev:52,fill:0.65,hemi:0.72,exposure:1.05,lightLabel:'主光角度'},
+  pure:{name:'純淨棚拍（無光影）',desc:'<b>純淨棚拍（無光影）</b>：原本的棚拍版——純色無縫背景、光線均勻平坦，沒有棚燈、光束與任何陰影，最適合檢查包裝本身的顏色和文字。此場景光線固定均勻，下方主光角度、陰影濃度與場景布景不作用；「光線強度」可整體調亮或調暗。',
+    bg:'#f4f2ec',fog:'#f4f2ec',pedestal:'#e7e2d6',ring:'#c4bba6',ringGlow:'#9a8f74',
+    key:'#ffffff',fillColor:'#ffffff',angle:-18,elev:55,fill:0.42,hemi:1.42,exposure:1.04,lightLabel:'主光角度'},
   forest:{name:'森林系・玻璃溫室',desc:'<b>森林系・玻璃溫室</b>：木地板與苔蘚石階、四面玻璃牆外是層層樹林，樹冠與藤蔓垂在玻璃天花板下，陽光斜射進來在地板留下樹影。',
     bg:'#cfe3cf',fog:'#b9d2b4',pedestal:'#8d8a80',ring:'#7fb069',ringGlow:'#2e5d3a',
     key:'#fff2d8',angle:-38,elev:54,fill:0.5,hemi:0.62,exposure:1.08,lightLabel:'陽光角度'},
@@ -1540,6 +1551,45 @@ function tree(parent,x,z,hgt,seed){
   return g;
 }
 
+/* seamless cyclorama backdrop: floor sweeping up into the back wall */
+function seamlessSweep(parent,mat){
+  var profile=[[-1.6,0.012],[-3.4,0.012],[-4.4,0.012]];
+  for(var i=1;i<=10;i++){
+    var t=i/10*Math.PI/2;
+    profile.push([-4.4-1.4*Math.sin(t),0.012+1.4*(1-Math.cos(t))]);
+  }
+  profile.push([-5.8,3.2],[-5.8,RCEIL]);
+  var W2=5.9,SEG=24,pos=[],idx=[];
+  profile.forEach(function(p){
+    for(var j=0;j<=SEG;j++)pos.push(-W2+2*W2*j/SEG,p[1],p[0]);
+  });
+  for(var r=0;r<profile.length-1;r++)for(var c=0;c<SEG;c++){
+    var a=r*(SEG+1)+c,b=a+1,e=a+SEG+1,f=e+1;
+    idx.push(a,e,b,b,e,f);
+  }
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  geo.setIndex(idx);geo.computeVertexNormals();
+  var sweep=new THREE.Mesh(geo,mat);
+  sweep.receiveShadow=true;sweep.userData.fadeForce=true;
+  parent.add(sweep);
+  return sweep;
+}
+
+/* ---- pure studio: flat seamless backdrop, even light, no shadows ---- */
+function buildPure(){
+  /* unlit flat colours, so the room itself carries no light or shade;
+     floor / wall / ceiling differ by a whisper so the space still reads */
+  var floor=new THREE.MeshBasicMaterial({color:'#edeae1'});
+  var wall=new THREE.MeshBasicMaterial({color:'#f4f2ec'});
+  var ceil=new THREE.MeshBasicMaterial({color:'#f7f5f0'});
+  roomShell(floor,wall,ceil);
+  seamlessSweep(shellGroup,new THREE.MeshBasicMaterial({
+    color:'#f2f0e8',side:THREE.DoubleSide}));
+  /* no dressing, no light shafts, no accent lights: nothing but the
+     seamless backdrop behind the product */
+}
+
 /* ---- default photo studio (the original preset scene) ---- */
 function buildStudio(){
   var floor=MT(texNoise('#e9e3d5',['#d8cfba','#f7f2e6','#cbbfa4'],2600,4,4,41),0.5,{metalness:0.04});
@@ -1549,29 +1599,7 @@ function buildStudio(){
   var g=shellGroup,d=dressingGroup;
   var darkMetal=M('#2e2e34',0.45,0.6), blackMat=M('#232328',0.8);
   var sweepMat=M('#f3efe4',0.9,0,{side:THREE.DoubleSide});
-  /* seamless cyclorama backdrop: floor sweeping up into the back wall */
-  (function(){
-    var profile=[[-1.6,0.012],[-3.4,0.012],[-4.4,0.012]];
-    for(var i=1;i<=10;i++){
-      var t=i/10*Math.PI/2;
-      profile.push([-4.4-1.4*Math.sin(t),0.012+1.4*(1-Math.cos(t))]);
-    }
-    profile.push([-5.8,3.2],[-5.8,RCEIL]);
-    var W2=5.9,SEG=24,pos=[],idx=[];
-    profile.forEach(function(p){
-      for(var j=0;j<=SEG;j++)pos.push(-W2+2*W2*j/SEG,p[1],p[0]);
-    });
-    for(var r=0;r<profile.length-1;r++)for(var c=0;c<SEG;c++){
-      var a=r*(SEG+1)+c,b=a+1,e=a+SEG+1,f=e+1;
-      idx.push(a,e,b,b,e,f);
-    }
-    var geo=new THREE.BufferGeometry();
-    geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-    geo.setIndex(idx);geo.computeVertexNormals();
-    var sweep=new THREE.Mesh(geo,sweepMat);
-    sweep.receiveShadow=true;sweep.userData.fadeForce=true;
-    g.add(sweep);
-  })();
+  seamlessSweep(g,sweepMat);
   /* backdrop paper roll + crossbar on stands */
   addCyl(d,0.17,0.17,11.4,M('#f7f3e8',0.85),0,5.52,-5.68,0,0,Math.PI/2,28);
   addCyl(d,0.035,0.035,12.2,darkMetal,0,5.8,-5.68,0,0,Math.PI/2,10);
@@ -2133,6 +2161,7 @@ function applySceneStyle(key,announce){
   roomGroup.add(shellGroup);roomGroup.add(dressingGroup);
   dressingGroup.visible=state.props;
   if(key==='studio')buildStudio();
+  else if(key==='pure')buildPure();
   else if(key==='forest')buildForest();
   else if(key==='home')buildHome();
   else buildTech();
@@ -2160,6 +2189,16 @@ function applySceneStyle(key,announce){
   hemi.color.set(env.bg);
   hemi.groundColor.set(env.fog);
   keyLight.color.set(env.key);
+  fillLight.color.set(env.fillColor||'#eef2ff');
+  /* pure studio: fixed even light, so angle / shadow / dressing
+     controls have nothing to act on; hide the stage vignette too */
+  var pure=key==='pure';
+  ['lightAngle','shadowDepth','optProps'].forEach(function(id){
+    var el=$(id); el.disabled=pure;
+    var wrap=el.closest('.row,.check');
+    if(wrap)wrap.classList.toggle('disabled',pure);
+  });
+  $('vignette').style.opacity=pure?'0':'1';
   state.lightAngle=env.angle;
   $('lightAngle').value=env.angle;
   $('lightAngleLabel').textContent=env.lightLabel||'陽光角度';
@@ -2200,6 +2239,21 @@ function updateLights(){
   keyLight.position.set(Math.sin(az)*Math.cos(el)*R,Math.sin(el)*R,Math.cos(az)*Math.cos(el)*R);
   var power=state.lightPower/100;
   var depth=state.shadowDepth/100;
+  if(state.sceneStyle==='pure'){
+    /* flat, even illumination: strong ambient hemisphere, two weak
+       opposing directionals only so faces stay distinguishable,
+       no cast shadow, no contact blob, no rim */
+    keyLight.castShadow=false;
+    keyLight.intensity=0.42*power;
+    fillLight.intensity=env.fill*power;
+    fillLight.position.set(-Math.sin(az)*7,3.5,5.5);
+    hemi.intensity=env.hemi*(0.72+0.28*power);
+    rimLight.intensity=0;
+    contact.visible=false;
+    return;
+  }
+  keyLight.castShadow=true;
+  contact.visible=true;
   keyLight.intensity=2.9*power;
   fillLight.intensity=env.fill*1.25*(1-depth*0.72)*power;
   fillLight.position.set(-Math.sin(az)*7,3.5,5.5);
