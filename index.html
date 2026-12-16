@@ -484,9 +484,9 @@
         <button type="button" data-vformat="vertical" aria-pressed="false">1080 × 1920<small>直式 9:16</small></button>
       </div>
       <div class="seg c3" id="videoDurSeg" role="group" aria-label="旋轉一圈的秒數">
-        <button type="button" data-vdur="6" aria-pressed="false">6 秒<small>快速</small></button>
-        <button type="button" data-vdur="10" aria-pressed="true">10 秒<small>標準</small></button>
-        <button type="button" data-vdur="15" aria-pressed="false">15 秒<small>慢速展示</small></button>
+        <button type="button" data-vdur="9" aria-pressed="false">9 秒<small>快速</small></button>
+        <button type="button" data-vdur="15" aria-pressed="true">15 秒<small>標準</small></button>
+        <button type="button" data-vdur="22" aria-pressed="false">22 秒<small>慢速展示</small></button>
       </div>
       <button class="btn primary block" id="btnVideo" type="button">下載自動旋轉影片（MP4）</button>
       <div id="recProgress" hidden>
@@ -494,7 +494,7 @@
         <div class="rrow"><span id="recState" role="status">錄製中…</span>
           <button id="btnRecCancel" type="button">取消錄製</button></div>
       </div>
-      <p class="note" id="videoNote">從目前角度開始自動旋轉一圈、回到原角度，成品可無縫循環播放。錄製是即時的（選 10 秒就錄 10 秒），期間請保持此頁面在前景、不要切換分頁或 App。</p>
+      <p class="note" id="videoNote">從目前角度開始自動旋轉一圈、回到原角度，成品可無縫循環播放，幀率每秒 30 格以上（MP4 為 60 格）。錄製是即時的（選 15 秒就錄 15 秒），期間請保持此頁面在前景、不要切換分頁或 App。</p>
     </div>
     <div class="actions">
       <button class="btn" id="btnResetView" type="button">回到 45° 視角</button>
@@ -558,7 +558,7 @@ var state={
   pedestal:'cylinder', props:true,
   lightAngle:-38, lightPower:100, shadowDepth:55,
   sceneStyle:'studio', spinning:false,
-  videoFormat:'wide', videoDur:10
+  videoFormat:'wide', videoDur:15
 };
 var FACES=[
   {key:'right', label:'右側', color:'#e08a3c'},
@@ -3403,10 +3403,14 @@ $('btnDownload').addEventListener('click',function(){
 
 /* ---- auto-rotate video export (MP4 where the browser supports it) ---- */
 var VIDEO_FORMATS={
-  wide:    {w:1920,h:1080,fov:38,bitrate:12000000},
-  square:  {w:1080,h:1080,fov:44,bitrate:10000000},
-  vertical:{w:1080,h:1920,fov:50,bitrate:10000000}
+  wide:    {w:1920,h:1080,fov:38,bitrate:14000000},
+  square:  {w:1080,h:1080,fov:44,bitrate:12000000},
+  vertical:{w:1080,h:1920,fov:50,bitrate:12000000}
 };
+/* frame rate: MP4/H.264 is hardware-encoded on most devices, so record a
+   full 60fps; WebM (VP9/VP8 software encode) records 30fps so the encoder
+   can actually sustain it. Either way the clip is at least 30fps. */
+function videoFps(mime){return (mime||'').indexOf('mp4')>=0?60:30;}
 var recording=null;
 function videoSupport(){
   if(typeof MediaRecorder==='undefined')return null;
@@ -3491,9 +3495,23 @@ function startVideoExport(mime,isRetry){
   if(controls)controls.enabled=false;
   updateRoomFade();
   renderer.render(scene,camera);
-  var rec;
+  var fps=videoFps(mime);
+  var rec,track=null,manual=false;
   try{
-    var stream=cv.captureStream(30);
+    /* Prefer manual frame capture: we hand the recorder exactly one frame
+       per rendered frame (track.requestFrame), paced at the target fps, so
+       no frames are dropped or duplicated by an unsynchronised sampler
+       and the finished file really is 30fps or more. Browsers without
+       requestFrame (e.g. Safari) fall back to timed sampling at the
+       same rate. */
+    var stream=cv.captureStream(0);
+    track=stream.getVideoTracks?stream.getVideoTracks()[0]:null;
+    manual=!!(track&&typeof track.requestFrame==='function');
+    if(!manual){
+      if(track&&track.stop)track.stop();
+      stream=cv.captureStream(fps);
+      track=stream.getVideoTracks?stream.getVideoTracks()[0]:null;
+    }
     rec=new MediaRecorder(stream,{
       mimeType:mime||undefined,
       videoBitsPerSecond:fmt.bitrate});
@@ -3504,9 +3522,12 @@ function startVideoExport(mime,isRetry){
   }
   var chunks=[];
   rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+  var t0=performance.now();
   recording={rec:rec,chunks:chunks,fmt:fmt,mime:mime,isRetry:!!isRetry,
-    dur:state.videoDur*1000,
-    t0:performance.now(),target:target,startTheta:sph.theta,phi:sph.phi,
+    durSec:state.videoDur,fps:fps,frameDur:1000/fps,
+    totalFrames:Math.round(state.videoDur*fps),frameIndex:0,
+    t0:t0,nextFrameAt:t0,track:track,manual:manual,
+    target:target,startTheta:sph.theta,phi:sph.phi,
     radius:sph.radius,prevRatio:prevRatio,prevFov:prevFov,
     cancelled:false,stopping:false,lastPct:-1};
   rec.onstop=finishVideoExport;
@@ -3516,7 +3537,7 @@ function startVideoExport(mime,isRetry){
   };
   rec.start(250);
   setRecUI(true);
-  toast('開始錄製：自動旋轉一圈（'+state.videoDur+' 秒），請保持頁面在前景');
+  toast('開始錄製：自動旋轉一圈（'+state.videoDur+' 秒・'+fps+'fps），請保持頁面在前景');
 }
 function restoreAfterRecording(prevRatio,prevFov){
   var cv=renderer.domElement;
@@ -3551,15 +3572,32 @@ function finishVideoExport(){
   var ext=type.indexOf('mp4')>=0?'mp4':'webm';
   var a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download='packaging-3d-rotate-'+r.fmt.w+'x'+r.fmt.h+'.'+ext;
+  a.download='packaging-3d-rotate-'+r.fmt.w+'x'+r.fmt.h+'-'+
+    r.durSec+'s-'+r.fps+'fps.'+ext;
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(a.href);},8000);
-  toast('旋轉影片已下載（'+ext.toUpperCase()+'，'+
-    (blob.size/1048576).toFixed(1)+' MB）');
+  toast('旋轉影片已下載（'+ext.toUpperCase()+'，'+r.durSec+' 秒・'+
+    r.fps+'fps，'+(blob.size/1048576).toFixed(1)+' MB）');
 }
+/* Frame-count based recording: exactly durSec*fps frames, frame i at angle
+   i/totalFrames of the turn, paced one frame every 1000/fps ms. Returns
+   true when a frame is due and the caller should render (and hand the
+   frame to the recorder). The last frame is one step before the start
+   angle and recording stops one frame-interval later, so the clip is
+   exactly durSec long at the target fps and loops seamlessly — no extra
+   held frame at the end dragging the measured fps below target. */
 function stepRecording(now){
-  var r=recording; if(!r)return;
-  var p=clamp((now-r.t0)/r.dur,0,1);
+  var r=recording; if(!r||r.stopping)return false;
+  if(now<r.nextFrameAt-2)return false; /* next frame not due yet */
+  r.nextFrameAt+=r.frameDur;
+  if(r.nextFrameAt<now-r.frameDur*4)r.nextFrameAt=now; /* long stall: resync instead of bursting */
+  if(r.frameIndex>=r.totalFrames){
+    r.stopping=true;
+    try{r.rec.stop();}catch(e){}
+    return false;
+  }
+  var p=r.frameIndex/r.totalFrames;
+  r.frameIndex++;
   /* same orbit direction as the auto-rotate preview; linear speed so the
      finished clip loops seamlessly back to its first frame */
   var theta=r.startTheta-Math.PI*2*p;
@@ -3567,19 +3605,14 @@ function stepRecording(now){
     new THREE.Vector3().setFromSpherical(
       new THREE.Spherical(r.radius,r.phi,theta)));
   camera.lookAt(r.target);
-  var pct=Math.round(p*100);
+  var pct=Math.round(r.frameIndex/r.totalFrames*100);
   if(pct!==r.lastPct){
     r.lastPct=pct;
     $('recFill').style.width=pct+'%';
     $('recState').textContent='錄製中… '+pct+'%（旋轉一圈，請保持頁面在前景）';
     $('recBadgeText').textContent='錄製中 '+pct+'%';
   }
-  if(p>=1&&!r.stopping){
-    r.stopping=true;
-    updateRoomFade();
-    renderer.render(scene,camera);
-    setTimeout(function(){try{r.rec.stop();}catch(e){}},150);
-  }
+  return true;
 }
 $('btnVideo').addEventListener('click',function(){startVideoExport();});
 $('btnRecCancel').addEventListener('click',function(){
@@ -3652,11 +3685,13 @@ var lastFrame=0;
 var lastCamPos=new THREE.Vector3(1e9,0,0);
 function loop(now){
   requestAnimationFrame(loop);
-  if(!recording&&now-lastFrame<32)return; /* full frame rate while recording video */
+  if(!recording&&now-lastFrame<32)return; /* recording paces itself per frame below */
   lastFrame=now;
   try{
     if(recording){
-      stepRecording(now);
+      /* render only when the next video frame is due (60fps MP4 / 30fps
+         WebM), so GPU and encoder load stay low enough to sustain it */
+      if(!stepRecording(now))return;
     }else{
       if(camTween){
         var t=clamp((now-camTween.t0)/camTween.dur,0,1);
@@ -3671,6 +3706,8 @@ function loop(now){
     var camMoved=camera.position.distanceToSquared(lastCamPos)>1e-9;
     if(recording||needsRender||fading||camMoved||camTween||state.spinning){
       renderer.render(scene,camera);
+      if(recording&&recording.manual&&recording.track)
+        recording.track.requestFrame();
       needsRender=false;
       lastCamPos.copy(camera.position);
     }
