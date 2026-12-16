@@ -73,6 +73,34 @@
   .row label{flex:0 0 86px;font-size:13px;color:var(--muted)}
   .row output{flex:0 0 58px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink)}
   input[type=range]{flex:1;accent-color:var(--gold);height:36px;margin:0;min-width:0}
+
+  /* dimension inputs */
+  .dimhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}
+  .dimhead .t{font-size:13.5px;font-weight:700}
+  .unitseg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
+  .unitseg button{background:var(--panel2);border:none;color:var(--muted);padding:6px 14px;
+    font-size:12.5px;min-height:34px}
+  .unitseg button[aria-pressed="true"]{background:var(--gold);color:#211806;font-weight:700}
+  .dimgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .dimfield{background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;
+    padding:10px 10px 8px;transition:border-color .2s,box-shadow .2s}
+  .dimfield:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,164,65,.18)}
+  .dimfield label{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+  .dimfield label b{color:var(--gold);font-size:13px;margin-right:4px}
+  .dimfield .inwrap{display:flex;align-items:baseline;gap:4px}
+  .dimfield input{width:100%;min-width:0;background:none;border:none;color:var(--ink);
+    font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;padding:2px 0;outline:none;
+    -moz-appearance:textfield;appearance:textfield}
+  .dimfield input::-webkit-outer-spin-button,.dimfield input::-webkit-inner-spin-button{
+    -webkit-appearance:none;margin:0}
+  .dimfield .unit{color:var(--faint);font-size:12px;flex:none}
+  .dimfield .hint2{font-size:11px;color:var(--faint);margin-top:1px}
+  .dimsum{font-size:12.5px;color:var(--muted);margin:10px 0 2px;line-height:1.6}
+  .dimsum b{color:var(--ink);font-variant-numeric:tabular-nums}
+  @keyframes dimflash{0%,100%{box-shadow:0 0 0 0 rgba(217,164,65,0)}
+    25%,60%{box-shadow:0 0 0 4px rgba(217,164,65,.45)}}
+  .dimgrid.flash .dimfield{border-color:var(--gold);animation:dimflash 1.1s ease 2}
+  @media (prefers-reduced-motion:reduce){.dimgrid.flash .dimfield{animation:none}}
   .check{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--ink);
     padding:7px 0;cursor:pointer;min-height:38px}
   .check input{width:19px;height:19px;accent-color:var(--gold);flex:none;margin:0}
@@ -197,13 +225,39 @@
   <!-- 2 box -->
   <section>
     <h2><span class="no">二</span>盒型與材質</h2>
-    <p class="sub">尺寸比例會同時影響展開圖各面的取圖範圍，請盡量填實際成品尺寸。</p>
-    <div class="row"><label for="sizeW">寬（正面）</label>
-      <input type="range" id="sizeW" min="4" max="24" step="0.5" value="10"><output id="outW">10 cm</output></div>
+    <p class="sub">每個包裝尺寸不同，上傳展開圖後在這裡直接輸入實際成品的長、寬、高，3D 盒型與各面取圖範圍會即時跟著變。</p>
+    <div class="dimhead">
+      <span class="t">包裝尺寸（自由輸入）</span>
+      <div class="unitseg" id="unitSeg" role="group" aria-label="尺寸單位">
+        <button type="button" data-unit="cm" aria-pressed="true">cm</button>
+        <button type="button" data-unit="mm" aria-pressed="false">mm</button>
+      </div>
+    </div>
+    <div class="dimgrid" id="dimGrid">
+      <div class="dimfield">
+        <label for="numW"><b>長</b>L</label>
+        <div class="inwrap"><input type="number" id="numW" value="10" min="0.5" max="200" step="0.1" inputmode="decimal" aria-label="長，單位公分"><span class="unit" data-unit-label>cm</span></div>
+        <div class="hint2">正面寬度</div>
+      </div>
+      <div class="dimfield">
+        <label for="numD"><b>寬</b>W</label>
+        <div class="inwrap"><input type="number" id="numD" value="5" min="0.5" max="200" step="0.1" inputmode="decimal" aria-label="寬，單位公分"><span class="unit" data-unit-label>cm</span></div>
+        <div class="hint2">側面深度</div>
+      </div>
+      <div class="dimfield">
+        <label for="numH"><b>高</b>H</label>
+        <div class="inwrap"><input type="number" id="numH" value="14" min="0.5" max="200" step="0.1" inputmode="decimal" aria-label="高，單位公分"><span class="unit" data-unit-label>cm</span></div>
+        <div class="hint2">盒身高度</div>
+      </div>
+    </div>
+    <p class="dimsum" id="dimSum">目前尺寸：<b>10 × 5 × 14 cm</b>（長 × 寬 × 高）</p>
+    <div class="row"><label for="sizeW">長（正面）</label>
+      <input type="range" id="sizeW" min="1" max="60" step="0.1" value="10"><output id="outW">10 cm</output></div>
+    <div class="row"><label for="sizeD">寬（側面）</label>
+      <input type="range" id="sizeD" min="0.5" max="60" step="0.1" value="5"><output id="outD">5 cm</output></div>
     <div class="row"><label for="sizeH">高</label>
-      <input type="range" id="sizeH" min="4" max="30" step="0.5" value="14"><output id="outH">14 cm</output></div>
-    <div class="row"><label for="sizeD">深（側面）</label>
-      <input type="range" id="sizeD" min="2" max="18" step="0.5" value="5"><output id="outD">5 cm</output></div>
+      <input type="range" id="sizeH" min="1" max="60" step="0.1" value="14"><output id="outH">14 cm</output></div>
+    <p class="note">也可以拉滑桿微調；輸入框可填 0.5–200 cm（或切換 mm 輸入），超出滑桿範圍的尺寸一樣會生效。</p>
     <div class="seg c4" id="finishSeg" role="group" aria-label="表面處理">
       <button type="button" data-finish="matte" aria-pressed="true">霧面</button>
       <button type="button" data-finish="satin" aria-pressed="false">緞面</button>
@@ -304,7 +358,7 @@ function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');
 /* ---------------- state ---------------- */
 var state={
   layout:'standard', flaps:true, glue:0, trim:0, flip:true,
-  W:10,H:14,D:5, finish:'matte',
+  W:10,H:14,D:5, unit:'cm', finish:'matte',
   pedestal:'cylinder', props:true,
   lightAngle:-35, lightPower:100, shadowDepth:55,
   bgMode:'rebuild', spinning:false
@@ -913,7 +967,8 @@ wireDrop('dropDieline','fileDieline',function(file){
     $('dimDieline').textContent=img.width+' × '+img.height+' px';
     $('metaDieline').classList.add('show');
     renderOverlay();buildBox();
-    toast('展開圖已套用到 3D 包裝');
+    toast('展開圖已套用，請輸入這個包裝的長、寬、高');
+    setTimeout(highlightDims,350);
   });
 });
 $('clearDieline').addEventListener('click',function(){
@@ -976,14 +1031,80 @@ $('optProps').addEventListener('change',function(e){state.props=e.target.checked
 var rebuildTimer=null;
 function scheduleRebuild(){clearTimeout(rebuildTimer);
   rebuildTimer=setTimeout(function(){renderOverlay();buildBox();},60);}
-function sizeWire(id,out,key){
-  $(id).addEventListener('input',function(e){
-    state[key]=parseFloat(e.target.value);
-    $(out).textContent=state[key]+' cm';
-    scheduleRebuild();
-  });
+/* dimension inputs: number boxes + sliders stay in sync; state is always cm */
+var DIMS=[
+  {key:'W',slider:'sizeW',num:'numW',out:'outW',name:'長'},
+  {key:'D',slider:'sizeD',num:'numD',out:'outD',name:'寬'},
+  {key:'H',slider:'sizeH',num:'numH',out:'outH',name:'高'}
+];
+function fmtDim(cm){
+  if(state.unit==='mm')return String(Math.round(cm*10));
+  return String(parseFloat(cm.toFixed(2)));
 }
-sizeWire('sizeW','outW','W');sizeWire('sizeH','outH','H');sizeWire('sizeD','outD','D');
+function syncDims(){
+  DIMS.forEach(function(d){
+    var cm=state[d.key], num=$(d.num), slider=$(d.slider);
+    if(document.activeElement!==num)num.value=fmtDim(cm);
+    slider.value=clamp(cm,parseFloat(slider.min),parseFloat(slider.max));
+    $(d.out).textContent=fmtDim(cm)+' '+state.unit;
+    num.setAttribute('aria-label',d.name+'，單位'+(state.unit==='mm'?'毫米':'公分'));
+  });
+  document.querySelectorAll('[data-unit-label]').forEach(function(el){
+    el.textContent=state.unit;});
+  $('dimSum').innerHTML='目前尺寸：<b>'+fmtDim(state.W)+' × '+fmtDim(state.D)+' × '+
+    fmtDim(state.H)+' '+state.unit+'</b>（長 × 寬 × 高）';
+}
+function setDim(key,cm){
+  if(!isFinite(cm))return;
+  state[key]=clamp(cm,0.5,200);
+  syncDims();
+  scheduleRebuild();
+}
+DIMS.forEach(function(d){
+  $(d.slider).addEventListener('input',function(e){
+    setDim(d.key,parseFloat(e.target.value));
+  });
+  var num=$(d.num);
+  num.addEventListener('input',function(){
+    var v=parseFloat(num.value);
+    if(isFinite(v)&&v>0)setDim(d.key,state.unit==='mm'?v/10:v);
+  });
+  function normalize(){
+    var v=parseFloat(num.value);
+    if(!isFinite(v)||v<=0){syncDims();toast(d.name+'請輸入大於 0 的數字');return;}
+    var rawCm=state.unit==='mm'?v/10:v;
+    var cm=clamp(rawCm,0.5,200);
+    if(cm!==state[d.key])setDim(d.key,cm);
+    num.value=fmtDim(state[d.key]);
+    if(rawCm<0.5||rawCm>200)toast(d.name+'已調整為可接受範圍 '+fmtDim(cm)+' '+state.unit);
+  }
+  num.addEventListener('change',normalize);
+  num.addEventListener('blur',normalize);
+  num.addEventListener('keydown',function(e){if(e.key==='Enter')num.blur();});
+});
+document.querySelectorAll('#unitSeg button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('#unitSeg button').forEach(function(o){
+      o.setAttribute('aria-pressed','false');});
+    b.setAttribute('aria-pressed','true');
+    state.unit=b.dataset.unit;
+    DIMS.forEach(function(d){
+      var num=$(d.num);
+      if(state.unit==='mm'){num.min=5;num.max=2000;num.step=1;}
+      else{num.min=0.5;num.max=200;num.step=0.1;}
+    });
+    syncDims();
+  });
+});
+syncDims();
+function highlightDims(){
+  var grid=$('dimGrid');
+  grid.scrollIntoView({behavior:'smooth',block:'center'});
+  grid.classList.remove('flash');
+  void grid.offsetWidth;
+  grid.classList.add('flash');
+  setTimeout(function(){grid.classList.remove('flash');},2400);
+}
 $('optGlue').addEventListener('input',function(e){
   state.glue=parseFloat(e.target.value);$('outGlue').textContent=state.glue+'%';scheduleRebuild();});
 $('optTrim').addEventListener('input',function(e){
@@ -1075,11 +1196,11 @@ $('btnTemplate').addEventListener('click',function(){
     x.fillStyle=f.color;
     x.font='700 '+Math.max(26,Math.min(54,pw*0.16))+'px "Noto Sans TC",sans-serif';
     x.fillText(f.label,px+pw/2,py+ph/2);
-    var dims={front:state.W+' × '+state.H,back:state.W+' × '+state.H,
-      left:state.D+' × '+state.H,right:state.D+' × '+state.H,
-      top:state.W+' × '+state.D,bottom:state.W+' × '+state.D}[f.key];
+    var dims={front:fmtDim(state.W)+' × '+fmtDim(state.H),back:fmtDim(state.W)+' × '+fmtDim(state.H),
+      left:fmtDim(state.D)+' × '+fmtDim(state.H),right:fmtDim(state.D)+' × '+fmtDim(state.H),
+      top:fmtDim(state.W)+' × '+fmtDim(state.D),bottom:fmtDim(state.W)+' × '+fmtDim(state.D)}[f.key];
     x.font='400 24px "Noto Sans TC",sans-serif';x.fillStyle='#777';
-    x.fillText(dims+' cm',px+pw/2,py+ph/2+40);
+    x.fillText(dims+' '+state.unit,px+pw/2,py+ph/2+40);
   });
   downloadCanvas(c,'dieline-template.png');
   toast('展開圖範本已下載');
