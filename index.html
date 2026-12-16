@@ -271,13 +271,13 @@
   <div class="lead">
     <h1>把平面展開圖，<br>立成立體包裝。</h1>
     <p>上傳包裝展開圖即可生成 3D 紙盒，在攝影棚光影下自由翻轉檢查每個面；再上傳一張背景參考圖，系統會分析它的色調與光線方向，重新搭一個相近氛圍的棚拍場景。</p>
-    <div class="steps"><span><b>1</b>上傳展開圖</span><span><b>2</b>調整盒型</span><span><b>3</b>搭配攝影棚</span><span><b>4</b>下載成品圖</span></div>
+    <div class="steps"><span><b>1</b>上傳包裝</span><span><b>2</b>設定長寬高</span><span><b>3</b>拉線對位</span><span><b>4</b>搭配攝影棚</span><span><b>5</b>下載成品圖</span></div>
   </div>
 
   <!-- 1 dieline -->
   <section>
-    <h2><span class="no">一</span>包裝展開圖</h2>
-    <p class="sub">支援 JPG、PNG、WebP。圖片只在本頁處理，不會上傳到任何伺服器。未上傳時先以範例包裝示範。</p>
+    <h2><span class="no">一</span>上傳商品包裝</h2>
+    <p class="sub">支援 JPG、PNG、WebP。圖片只在本頁處理，不會上傳到任何伺服器。未上傳時先以範例包裝示範；上傳後直接在下一步設定長寬高。</p>
     <div class="drop" id="dropDieline" role="button" tabindex="0" aria-label="上傳包裝展開圖">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
       <div class="big">點擊或拖放展開圖到這裡</div>
@@ -290,6 +290,56 @@
       <button class="linkbtn" id="clearDieline" type="button">換回範例</button>
     </div>
 
+  </section>
+
+  <!-- 2 dimensions (right after upload) -->
+  <section id="dimSection">
+    <h2><span class="no">二</span>設定長寬高</h2>
+    <p class="sub">上傳商品包裝後，先在這裡直接輸入實際成品的長、寬、高，3D 盒型會即時跟著變；之後手動拉過的框線位置也不會被改尺寸弄跑。表面處理在尺寸下方一起選。</p>
+    <div class="dimhead">
+      <span class="t">包裝尺寸（自由輸入）</span>
+      <div class="unitseg" id="unitSeg" role="group" aria-label="尺寸單位">
+        <button type="button" data-unit="cm" aria-pressed="true">cm</button>
+        <button type="button" data-unit="mm" aria-pressed="false">mm</button>
+      </div>
+    </div>
+    <div class="dimgrid" id="dimGrid">
+      <div class="dimfield">
+        <label for="numW"><b>長</b>L</label>
+        <div class="inwrap"><input type="number" id="numW" value="10" min="0.5" max="200" step="0.1" inputmode="decimal" aria-label="長，單位公分"><span class="unit" data-unit-label>cm</span></div>
+        <div class="hint2">正面寬度</div>
+      </div>
+      <div class="dimfield">
+        <label for="numD"><b>寬</b>W</label>
+        <div class="inwrap"><input type="number" id="numD" value="5" min="0.5" max="200" step="0.1" inputmode="decimal" aria-label="寬，單位公分"><span class="unit" data-unit-label>cm</span></div>
+        <div class="hint2">側面深度</div>
+      </div>
+      <div class="dimfield">
+        <label for="numH"><b>高</b>H</label>
+        <div class="inwrap"><input type="number" id="numH" value="14" min="0.5" max="200" step="0.1" inputmode="decimal" aria-label="高，單位公分"><span class="unit" data-unit-label>cm</span></div>
+        <div class="hint2">盒身高度</div>
+      </div>
+    </div>
+    <p class="dimsum" id="dimSum">目前尺寸：<b>10 × 5 × 14 cm</b>（長 × 寬 × 高）</p>
+    <div class="row"><label for="sizeW">長（正面）</label>
+      <input type="range" id="sizeW" min="1" max="60" step="0.1" value="10"><output id="outW">10 cm</output></div>
+    <div class="row"><label for="sizeD">寬（側面）</label>
+      <input type="range" id="sizeD" min="0.5" max="60" step="0.1" value="5"><output id="outD">5 cm</output></div>
+    <div class="row"><label for="sizeH">高</label>
+      <input type="range" id="sizeH" min="1" max="60" step="0.1" value="14"><output id="outH">14 cm</output></div>
+    <p class="note">也可以拉滑桿微調；輸入框可填 0.5–200 cm（或切換 mm 輸入），超出滑桿範圍的尺寸一樣會生效。</p>
+    <div class="seg c4" id="finishSeg" role="group" aria-label="表面處理">
+      <button type="button" data-finish="matte" aria-pressed="true">霧面</button>
+      <button type="button" data-finish="satin" aria-pressed="false">緞面</button>
+      <button type="button" data-finish="gloss" aria-pressed="false">亮膜</button>
+      <button type="button" data-finish="foil" aria-pressed="false">燙金感</button>
+    </div>
+  </section>
+
+  <!-- 3 alignment -->
+  <section>
+    <h2><span class="no">三</span>展開圖對位與六面對應</h2>
+    <p class="sub">長寬高設定好後，在這裡拖曳框線對齊刀模摺線；上蓋或正背面反了，用下方「六面對應」自由指定與旋轉。</p>
     <div id="dielineWrap" class="show">
       <div id="dielineBox"><img id="dielineImg" alt="展開圖與各面對應範圍"><div id="guideTip"></div></div>
       <div class="legend" id="legend"></div>
@@ -339,53 +389,9 @@
     <p class="note">範本會依目前的盒型尺寸與版式產生刀模框線，可拿去設計軟體照著排版。</p>
   </section>
 
-  <!-- 2 box -->
+  <!-- 4 studio -->
   <section>
-    <h2><span class="no">二</span>盒型與材質</h2>
-    <p class="sub">每個包裝尺寸不同，上傳展開圖後在這裡直接輸入實際成品的長、寬、高，3D 盒型會即時跟著變；手動拉過的框線位置保持不變。</p>
-    <div class="dimhead">
-      <span class="t">包裝尺寸（自由輸入）</span>
-      <div class="unitseg" id="unitSeg" role="group" aria-label="尺寸單位">
-        <button type="button" data-unit="cm" aria-pressed="true">cm</button>
-        <button type="button" data-unit="mm" aria-pressed="false">mm</button>
-      </div>
-    </div>
-    <div class="dimgrid" id="dimGrid">
-      <div class="dimfield">
-        <label for="numW"><b>長</b>L</label>
-        <div class="inwrap"><input type="number" id="numW" value="10" min="0.5" max="200" step="0.1" inputmode="decimal" aria-label="長，單位公分"><span class="unit" data-unit-label>cm</span></div>
-        <div class="hint2">正面寬度</div>
-      </div>
-      <div class="dimfield">
-        <label for="numD"><b>寬</b>W</label>
-        <div class="inwrap"><input type="number" id="numD" value="5" min="0.5" max="200" step="0.1" inputmode="decimal" aria-label="寬，單位公分"><span class="unit" data-unit-label>cm</span></div>
-        <div class="hint2">側面深度</div>
-      </div>
-      <div class="dimfield">
-        <label for="numH"><b>高</b>H</label>
-        <div class="inwrap"><input type="number" id="numH" value="14" min="0.5" max="200" step="0.1" inputmode="decimal" aria-label="高，單位公分"><span class="unit" data-unit-label>cm</span></div>
-        <div class="hint2">盒身高度</div>
-      </div>
-    </div>
-    <p class="dimsum" id="dimSum">目前尺寸：<b>10 × 5 × 14 cm</b>（長 × 寬 × 高）</p>
-    <div class="row"><label for="sizeW">長（正面）</label>
-      <input type="range" id="sizeW" min="1" max="60" step="0.1" value="10"><output id="outW">10 cm</output></div>
-    <div class="row"><label for="sizeD">寬（側面）</label>
-      <input type="range" id="sizeD" min="0.5" max="60" step="0.1" value="5"><output id="outD">5 cm</output></div>
-    <div class="row"><label for="sizeH">高</label>
-      <input type="range" id="sizeH" min="1" max="60" step="0.1" value="14"><output id="outH">14 cm</output></div>
-    <p class="note">也可以拉滑桿微調；輸入框可填 0.5–200 cm（或切換 mm 輸入），超出滑桿範圍的尺寸一樣會生效。</p>
-    <div class="seg c4" id="finishSeg" role="group" aria-label="表面處理">
-      <button type="button" data-finish="matte" aria-pressed="true">霧面</button>
-      <button type="button" data-finish="satin" aria-pressed="false">緞面</button>
-      <button type="button" data-finish="gloss" aria-pressed="false">亮膜</button>
-      <button type="button" data-finish="foil" aria-pressed="false">燙金感</button>
-    </div>
-  </section>
-
-  <!-- 3 studio -->
-  <section>
-    <h2><span class="no">三</span>攝影棚背景</h2>
+    <h2><span class="no">四</span>攝影棚背景</h2>
     <p class="sub">上傳一張你喜歡的產品照或場景圖當參考，系統會讀取它的主色、明暗與光線方向，重新搭出相近氛圍的棚景（不會直接複製原圖）。</p>
     <div class="drop" id="dropBg" role="button" tabindex="0" aria-label="上傳背景參考圖">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg>
@@ -425,9 +431,9 @@
       <span>場景道具<small>拱門、球體等陪襯造型，顏色會跟著棚景走</small></span></label>
   </section>
 
-  <!-- 4 export -->
+  <!-- 5 export -->
   <section>
-    <h2><span class="no">四</span>輸出</h2>
+    <h2><span class="no">五</span>輸出</h2>
     <p class="sub">轉到喜歡的角度後，把目前畫面存成圖片。</p>
     <div class="actions">
       <button class="btn primary wide" id="btnDownload" type="button">下載目前畫面 PNG</button>
@@ -460,7 +466,7 @@
   <div class="alignCard">
     <div class="alignHead">
       <div class="tt"><strong>手動拉線對位</strong>
-        <span>拖曳每條框線到刀模摺線的位置；先選下方要設定的面，再點圖上對應的那一塊即可指定六面對應。拉好按「完成」，再輸入長寬高。</span></div>
+        <span>拖曳每條框線到刀模摺線的位置；先選下方要設定的面，再點圖上對應的那一塊即可指定六面對應。拉好按「完成」回到頁面。</span></div>
       <button id="alignClose" type="button">完成</button>
     </div>
     <div id="alignFaces" role="group" aria-label="選擇要指定的面"></div>
@@ -1398,8 +1404,8 @@ wireDrop('dropDieline','fileDieline',function(file){
     $('dimDieline').textContent=img.width+' × '+img.height+' px';
     $('metaDieline').classList.add('show');
     renderOverlay();buildBox();
-    toast('展開圖已套用：拖曳框線對齊摺線；面對錯位置時用「六面對應」自由指定');
-    setTimeout(highlightAlign,350);
+    toast('展開圖已套用：先在下方設定長寬高，再往下拖曳框線對位');
+    setTimeout(highlightDims,350);
   });
 });
 $('clearDieline').addEventListener('click',function(){
@@ -1694,13 +1700,13 @@ document.querySelectorAll('#unitSeg button').forEach(function(b){
   });
 });
 syncDims();
-function highlightAlign(){
-  var box=$('dielineBox');
-  $('dielineWrap').scrollIntoView({behavior:'smooth',block:'center'});
-  box.classList.remove('flash');
-  void box.offsetWidth;
-  box.classList.add('flash');
-  setTimeout(function(){box.classList.remove('flash');},2400);
+function highlightDims(){
+  var grid=$('dimGrid');
+  $('dimSection').scrollIntoView({behavior:'smooth',block:'center'});
+  grid.classList.remove('flash');
+  void grid.offsetWidth;
+  grid.classList.add('flash');
+  setTimeout(function(){grid.classList.remove('flash');},2400);
 }
 $('optGlue').addEventListener('input',function(e){
   state.glue=parseFloat(e.target.value);clearManual(true);$('outGlue').textContent=state.glue+'%';scheduleRebuild();});
