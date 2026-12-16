@@ -54,15 +54,57 @@
   #dielineWrap.show{display:block}
   #dielineBox{position:relative;border-radius:10px;overflow:hidden;background:#fff;line-height:0}
   #dielineBox img{width:100%;height:auto;display:block}
-  .region{position:absolute;border:2px solid;pointer-events:none}
+  .region{position:absolute;border:2px solid;pointer-events:auto;cursor:pointer;z-index:2}
+  .region.unassigned{border-color:rgba(90,88,80,.4);border-style:dashed;z-index:1}
+  .region.unassigned:hover{border-color:var(--gold);background:rgba(217,164,65,.10)}
+  .region.selected{border-width:3.5px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75)}
+  .region.derived{pointer-events:none;cursor:default}
   .region i{position:absolute;top:2px;left:2px;font-style:normal;font-size:11px;font-weight:700;
-    color:#fff;padding:1px 6px;border-radius:4px;line-height:1.5}
+    color:#fff;padding:1px 6px;border-radius:4px;line-height:1.5;pointer-events:none;white-space:nowrap}
+  .region i.celltag{background:rgba(40,40,46,.55);font-weight:500;font-size:10.5px}
+  /* six-face mapping */
+  #faceMapBox{margin-top:14px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:10px;padding:12px}
+  #faceMapBox .fmTitle{font-size:13.5px;font-weight:700;margin:0 0 4px}
+  #faceMapBox .fmTitle span{color:var(--gold)}
+  #faceMapBox .fmSub{color:var(--muted);font-size:12.5px;line-height:1.65;margin:0 0 10px}
+  #faceMapBox .fmSub b{color:var(--ink)}
+  .faceRow{display:grid;grid-template-columns:66px minmax(0,1fr) auto auto;gap:6px;align-items:center;
+    padding:5px 6px;border:1.5px solid transparent;border-radius:10px}
+  .faceRow.selected{border-color:var(--gold);background:#2a251b}
+  .faceName{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--ink);
+    font-size:13px;font-weight:700;padding:6px 2px;min-height:38px;text-align:left;white-space:nowrap}
+  .faceName em{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}
+  .faceRow select{min-width:0;width:100%;background:var(--panel);color:var(--ink);
+    border:1px solid var(--line);border-radius:8px;padding:8px 6px;font-size:12.5px;min-height:38px}
+  .faceRow .fmBtn{background:var(--panel);border:1px solid var(--line);color:var(--muted);
+    border-radius:8px;padding:7px 8px;font-size:12px;min-height:38px;white-space:nowrap;
+    font-variant-numeric:tabular-nums}
+  .faceRow .fmBtn:hover{border-color:var(--gold);color:var(--ink)}
+  .faceRow .fmBtn[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);
+    color:#211806;font-weight:700}
+  #faceMapState{font-size:12.5px;color:var(--gold);font-weight:700;margin:9px 0 0;line-height:1.6}
+  #faceMapBox .fmActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+  #faceMapBox .fmActions button{flex:1 1 auto;background:var(--panel);border:1px solid var(--line);
+    color:var(--ink);border-radius:999px;padding:8px 12px;font-size:12.5px;min-height:38px;line-height:1.4}
+  #faceMapBox .fmActions button:hover{border-color:var(--gold)}
+  #faceMapBox .fmActions button.primary{background:var(--gold);border-color:var(--gold);
+    color:#211806;font-weight:700}
+  #faceMapBox .fmNote{font-size:11.5px;color:var(--faint);line-height:1.65;margin:9px 0 0}
+  /* face chips inside enlarged align modal */
+  #alignFaces{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  #alignFaces .afLabel{font-size:12.5px;color:var(--muted);margin-right:2px}
+  #alignFaces button{background:var(--panel2);border:1.5px solid var(--line);color:var(--muted);
+    border-radius:999px;padding:7px 13px;font-size:13px;min-height:38px}
+  #alignFaces button[aria-pressed="true"]{border-color:var(--gold);color:var(--ink);
+    background:#2a251b;font-weight:700}
+  #alignFaces button .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
   .legend{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:8px;font-size:11.5px;color:var(--muted)}
   .legend span{display:inline-flex;align-items:center;gap:5px}
   .legend em{width:10px;height:10px;border-radius:3px;display:inline-block}
 
   /* manual guide lines (drag to align) */
-  .guide{position:absolute;z-index:4;touch-action:none;outline:none}
+  .guide{position:absolute;z-index:4;touch-action:none;outline:none;pointer-events:none}
   .guide.v{top:0;bottom:0;width:30px;cursor:ew-resize}
   .guide.h{left:0;right:0;height:30px;cursor:ns-resize}
   .guide::before{content:"";position:absolute;background:var(--gold);opacity:0;transition:opacity .12s}
@@ -71,8 +113,10 @@
   .guide:hover::before,.guide:focus-visible::before,.guide.dragging::before{opacity:.95}
   .guide .grip{position:absolute;display:flex;align-items:center;justify-content:center;
     background:rgba(24,24,29,.88);color:#fff;border:1.5px solid var(--gold);border-radius:999px;
-    font-size:13px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none;
-    width:29px;height:21px;transform:translate(-50%,-50%)}
+    font-size:14px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:auto;
+    touch-action:none;width:38px;height:28px;transform:translate(-50%,-50%)}
+  .guide.v .grip{cursor:ew-resize}
+  .guide.h .grip{cursor:ns-resize}
   .guide.v .grip{left:var(--line,50%)}
   .guide.h .grip{top:var(--line,50%)}
   .guide.dragging .grip{background:var(--gold);color:#211806}
@@ -113,7 +157,7 @@
   #alignSlot #dielineBox{width:min(100%,calc((100dvh - 170px)*var(--ar,1.25)))}
   #alignModal .guide.v{width:40px}
   #alignModal .guide.h{height:40px}
-  #alignModal .guide .grip{width:36px;height:26px;font-size:15px}
+  #alignModal .guide .grip{width:46px;height:34px;font-size:16px}
 
   .seg{display:grid;gap:7px;margin:10px 0}
   .seg.c2{grid-template-columns:1fr 1fr}.seg.c3{grid-template-columns:1fr 1fr 1fr}.seg.c4{grid-template-columns:repeat(4,1fr)}
@@ -252,7 +296,7 @@
     </div>
 
     <div id="manualBar">
-      <p><b>直接拖曳圖上的框線</b>，把每條線拉到刀模的摺線位置即可，3D 會即時跟著變。線太密不好拉時，點「放大拉線」。</p>
+      <p><b>直接拖曳圖上的框線</b>，把每條線拉到刀模的摺線位置即可，3D 會即時跟著變。線太密不好拉時，點「放大拉線」。哪一塊是哪一面不對時，用下方「六面對應」自由指定。</p>
       <div class="mrow">
         <span id="manualState">目前：自動對位</span>
         <button class="mbtn" id="btnResetGuides" type="button" style="display:none">回到自動對位</button>
@@ -274,10 +318,20 @@
       <div class="row"><label for="optGlue">黏貼邊寬度</label>
         <input type="range" id="optGlue" min="0" max="14" step="0.5" value="0"><output id="outGlue">0%</output></div>
     </div>
+    <div id="faceMapBox">
+      <p class="fmTitle">六面對應 <span>（自由選擇）</span></p>
+      <p class="fmSub">上蓋或正背面反了、對錯位置時在這裡改：<b>先點選要設定的面</b>（例如正面），<b>再點展開圖上對應的那一塊</b>，或直接用下拉選單指定區塊。每一面還能獨立<b>旋轉</b>與<b>左右翻轉</b>，例如上蓋文字倒置就按旋轉到 180°。</p>
+      <div id="faceRows"></div>
+      <p id="faceMapState" role="status"></p>
+      <div class="fmActions">
+        <button type="button" id="btnFacePresetCommon" class="primary">套用常見彩盒版式<small style="display:block;font-weight:400;font-size:11px">正・側・背・側，上蓋在背面 上方、底蓋在正面下方</small></button>
+        <button type="button" id="btnFaceReset">回到預設對應</button>
+      </div>
+      <p class="fmNote">點圖上的區塊指定時，若該區塊原本屬於另一面，兩面會自動交換；想讓正背面用同一塊圖，改用下拉選單指定即可（不會交換）。</p>
+    </div>
+
     <div class="row"><label for="optTrim">邊緣裁切</label>
       <input type="range" id="optTrim" min="0" max="10" step="0.5" value="0"><output id="outTrim">0%</output></div>
-    <label class="check"><input type="checkbox" id="optFlip" checked>
-      <span>頂／底蓋方向校正<small>展開圖的蓋子摺起來後會翻面，一般保持開啟</small></span></label>
     <div class="actions">
       <button class="btn" id="btnTemplate" type="button">下載展開圖範本</button>
       <button class="btn" id="btnSample" type="button">下載範例展開圖</button>
@@ -406,9 +460,10 @@
   <div class="alignCard">
     <div class="alignHead">
       <div class="tt"><strong>手動拉線對位</strong>
-        <span>拖曳每條框線到刀模摺線的位置，相鄰兩個面的範圍會一起調整；拉好按「完成」，再輸入長寬高。</span></div>
+        <span>拖曳每條框線到刀模摺線的位置；先選下方要設定的面，再點圖上對應的那一塊即可指定六面對應。拉好按「完成」，再輸入長寬高。</span></div>
       <button id="alignClose" type="button">完成</button>
     </div>
+    <div id="alignFaces" role="group" aria-label="選擇要指定的面"></div>
     <div id="alignSlot"></div>
   </div>
 </div>
@@ -431,7 +486,7 @@ function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');
 
 /* ---------------- state ---------------- */
 var state={
-  layout:'standard', flaps:true, glue:0, trim:0, flip:true, manual:null,
+  layout:'standard', flaps:true, glue:0, trim:0, manual:null, selectedFace:'front', faceMap:null,
   W:10,H:14,D:5, unit:'cm', finish:'matte',
   pedestal:'cylinder', props:true,
   lightAngle:-35, lightPower:100, shadowDepth:55,
@@ -445,6 +500,30 @@ var FACES=[
   {key:'front', label:'正面', color:'#d64545'},
   {key:'back',  label:'背面', color:'#5b7fc4'}
 ];
+var FACE_ORDER=['front','back','left','right','top','bottom'];
+var FACE_LABEL={front:'正面',back:'背面',left:'左側',right:'右側',top:'頂面（上蓋）',bottom:'底面（下蓋）'};
+function faceByKey(k){return FACES.filter(function(f){return f.key===k;})[0];}
+/* Six-face mapping: each box face freely picks which dieline cell it uses,
+   plus its own rotation (0/90/180/270) and horizontal flip. Cells are the
+   grid formed by the guide lines: standard = 4 cols x 3 rows
+   (top row / body / bottom row), so a lid above any column can be picked. */
+function fm(src,rot){return {src:src,rot:rot||0,flip:false};}
+function defaultFaceMap(){
+  if(state.layout==='grid6')return{
+    front:fm('c0r0'),back:fm('c1r0'),left:fm('c2r0'),
+    right:fm('c0r1'),top:fm('c1r1'),bottom:fm('c2r1')};
+  if(state.layout==='single')return{
+    front:fm('c0r0'),back:fm('c0r0'),left:fm('edge-left'),
+    right:fm('edge-right'),top:fm('edge-top'),bottom:fm('edge-bottom')};
+  if(state.layout==='standard'&&state.flaps)return{
+    left:fm('c0r1'),front:fm('c1r1'),right:fm('c2r1'),back:fm('c3r1'),
+    top:fm('c1r0'),bottom:fm('c1r2')};
+  return{ /* wrap, or standard without flaps */
+    left:fm('c0r0'),front:fm('c1r0'),right:fm('c2r0'),back:fm('c3r0'),
+    top:fm('edge-top'),bottom:fm('edge-bottom')};
+}
+state.faceMap=defaultFaceMap();
+function resetFaceMap(){state.faceMap=defaultFaceMap();}
 
 /* ---------------- sample dieline (procedural) ---------------- */
 function makeSampleDieline(){
@@ -591,13 +670,13 @@ function getAutoRegions(){
 }
 function guideLabels(){
   if(state.layout==='grid6')return{
-    v:['左邊','第一欄｜第二欄','第二欄｜第三欄','右邊'],
+    v:['左邊','左格｜中格','中格｜右格','右邊'],
     h:['上邊','上排｜下排','下邊']};
   if(state.layout==='single')return{v:['左邊','右邊'],h:['上邊','下邊']};
   return{
-    v:['左側左邊','左側｜正面','正面｜右側','右側｜背面','背面右邊'],
+    v:['第1欄左邊','第1欄｜第2欄','第2欄｜第3欄','第3欄｜第4欄','第4欄右邊'],
     h:(state.layout==='standard'&&state.flaps)
-      ?['頂蓋上邊','頂蓋｜盒身','盒身｜底蓋','底蓋下邊']
+      ?['上排上邊','上排｜盒身','盒身｜下排','下排下邊']
       :['盒身上邊','盒身下邊']};
 }
 function autoGuides(){
@@ -614,42 +693,67 @@ function autoGuides(){
     :[r.front.y,r.front.y+r.front.h];
   return {v:v,h:h};
 }
-function manualRegions(){
-  var v=state.manual.v,h=state.manual.h,r={};
-  function rect(x0,y0,x1,y1,derived){
-    return {x:x0,y:y0,w:Math.max(0.004,x1-x0),h:Math.max(0.004,y1-y0),derived:!!derived};}
-  if(state.layout==='grid6'){
-    r.front=rect(v[0],h[0],v[1],h[1]); r.back=rect(v[1],h[0],v[2],h[1]);
-    r.left=rect(v[2],h[0],v[3],h[1]);  r.right=rect(v[0],h[1],v[1],h[2]);
-    r.top=rect(v[1],h[1],v[2],h[2]);   r.bottom=rect(v[2],h[1],v[3],h[2]);
-  }else if(state.layout==='single'){
-    var sw=(v[1]-v[0])*0.045, sh=(h[1]-h[0])*0.045;
-    r.front=rect(v[0],h[0],v[1],h[1]); r.back=rect(v[0],h[0],v[1],h[1]);
-    r.left=rect(v[0],h[0],v[0]+sw,h[1],true);
-    r.right=rect(v[1]-sw,h[0],v[1],h[1],true);
-    r.top=rect(v[0],h[0],v[1],h[0]+sh,true);
-    r.bottom=rect(v[0],h[1]-sh,v[1],h[1],true);
-  }else{
-    var bodyTop=(state.layout==='standard'&&state.flaps)?h[1]:h[0];
-    var bodyBot=(state.layout==='standard'&&state.flaps)?h[2]:h[1];
-    r.left=rect(v[0],bodyTop,v[1],bodyBot);
-    r.front=rect(v[1],bodyTop,v[2],bodyBot);
-    r.right=rect(v[2],bodyTop,v[3],bodyBot);
-    r.back=rect(v[3],bodyTop,v[4],bodyBot);
-    if(state.layout==='standard'&&state.flaps){
-      r.top=rect(v[1],h[0],v[2],h[1]);
-      r.bottom=rect(v[1],h[2],v[2],h[3]);
-    }else{
-      var strip=(bodyBot-bodyTop)*0.035;
-      r.top=rect(v[1],bodyTop,v[2],bodyTop+strip,true);
-      r.bottom=rect(v[1],bodyBot-strip,v[2],bodyBot,true);
-    }
+/* dieline cells formed by the guide lines */
+function gridSize(){
+  if(state.layout==='grid6')return{cols:3,rows:2};
+  if(state.layout==='single')return{cols:1,rows:1};
+  if(state.layout==='standard'&&state.flaps)return{cols:4,rows:3};
+  return{cols:4,rows:1};
+}
+function cellId(c,r){return 'c'+c+'r'+r;}
+function parseCell(id){
+  var m=/^c(\d+)r(\d+)$/.exec(id||'');
+  return m?{c:+m[1],r:+m[2]}:null;
+}
+function cellLabel(id,long){
+  var p=parseCell(id);
+  if(!p)return '邊緣延伸（跟隨正面）';
+  if(state.layout==='single')return '整張圖';
+  if(state.layout==='grid6')
+    return (p.r===0?'上排':'下排')+['左格','中格','右格'][p.c];
+  var rows=(state.layout==='standard'&&state.flaps)?['上排','盒身','下排']:['盒身'];
+  var col='第'+(p.c+1)+'欄';
+  if(long&&p.c===0)col+='（最左）';
+  if(long&&p.c===3)col+='（最右）';
+  return rows[p.r]+'・'+col;
+}
+function getCells(){
+  var g=gridSize(), guides=currentGuides(), cells={};
+  for(var r=0;r<g.rows;r++)for(var c=0;c<g.cols;c++){
+    var x0=guides.v[c],x1=guides.v[c+1],y0=guides.h[r],y1=guides.h[r+1];
+    cells[cellId(c,r)]={x:x0,y:y0,w:Math.max(0.004,x1-x0),h:Math.max(0.004,y1-y0)};
   }
+  return cells;
+}
+function edgeRegion(kind,frontCell){
+  var g=frontCell,sw=g.w*0.045,sh=g.h*0.045;
+  if(kind==='edge-left')return{x:g.x,y:g.y,w:sw,h:g.h,derived:true};
+  if(kind==='edge-right')return{x:g.x+g.w-sw,y:g.y,w:sw,h:g.h,derived:true};
+  if(kind==='edge-top')return{x:g.x,y:g.y,w:g.w,h:Math.max(sh,g.h*0.035),derived:true};
+  return{x:g.x,y:g.y+g.h-Math.max(sh,g.h*0.035),w:g.w,h:Math.max(sh,g.h*0.035),derived:true};
+}
+/* resolved face regions, honouring the free six-face mapping */
+function getRegions(){
+  var cells=getCells(), r={};
+  var frontCfg=state.faceMap.front;
+  var frontCell=cells[frontCfg.src]||cells.c0r0;
+  FACE_ORDER.forEach(function(k){
+    var cfg=state.faceMap[k];
+    if(cells[cfg.src])r[k]=cells[cfg.src];
+    else r[k]=edgeRegion(cfg.src,frontCell);
+  });
   return r;
 }
-function getRegions(){
-  if(state.manual&&state.manual.layout===state.layout)return manualRegions();
-  return getAutoRegions();
+function sourceOptions(faceKey){
+  var g=gridSize(),opts=[];
+  for(var r=0;r<g.rows;r++)for(var c=0;c<g.cols;c++)
+    opts.push({value:cellId(c,r),label:cellLabel(cellId(c,r),true)});
+  var edgeKind='edge-'+faceKey;
+  var hasEdge=(state.layout==='single'&&faceKey!=='front'&&faceKey!=='back')||
+    ((state.layout==='wrap'||(state.layout==='standard'&&!state.flaps))&&
+     (faceKey==='top'||faceKey==='bottom'));
+  if(hasEdge)opts.push({value:edgeKind,label:'邊緣延伸（跟隨正面）'});
+  return opts;
 }
 function currentGuides(){
   if(state.manual&&state.manual.layout===state.layout)
@@ -667,19 +771,19 @@ function clearManual(notify){
   state.manual=null;
 }
 
-var regionEls={}, guideEls=[];
+var regionEls=[], guideEls=[];
 var boxTimer=null;
 function scheduleBox(){
   if(boxTimer)return;
   boxTimer=setTimeout(function(){boxTimer=null;buildBox();},70);
 }
 function updateOverlay(){
-  var regions=getRegions(), guides=currentGuides();
-  FACES.forEach(function(f){
-    var g=regions[f.key], d=regionEls[f.key];
-    if(!g||!d)return;
-    d.style.left=(g.x*100)+'%'; d.style.top=(g.y*100)+'%';
-    d.style.width=(g.w*100)+'%'; d.style.height=(g.h*100)+'%';
+  var cells=getCells(), regions=getRegions(), guides=currentGuides();
+  regionEls.forEach(function(re){
+    var g=re.cellId?cells[re.cellId]:regions[re.faceKey];
+    if(!g)return;
+    re.el.style.left=(g.x*100)+'%'; re.el.style.top=(g.y*100)+'%';
+    re.el.style.width=(g.w*100)+'%'; re.el.style.height=(g.h*100)+'%';
   });
   var boxEl=$('dielineBox'), bw=boxEl.clientWidth, bh=boxEl.clientHeight;
   guideEls.forEach(function(ge){
@@ -720,19 +824,67 @@ function renderOverlay(){
   img.src=sourceURL;
   box.style.setProperty('--ar',sourceImg.width/Math.max(1,sourceImg.height));
   box.querySelectorAll('.region,.guide').forEach(function(el){el.remove();});
-  regionEls={}; guideEls=[];
-  var regions=getRegions(), legend=$('legend'); legend.innerHTML='';
-  FACES.forEach(function(f){
-    var g=regions[f.key]; if(!g) return;
-    var d=document.createElement('div'); d.className='region';
-    d.style.borderColor=f.color;
-    if(g.derived) d.style.borderStyle='dashed';
+  regionEls=[]; guideEls=[];
+  var cells=getCells(), regions=getRegions(), legend=$('legend'); legend.innerHTML='';
+  FACE_ORDER.forEach(function(k){
+    var f=faceByKey(k), cfg=state.faceMap[k];
+    var s=document.createElement('span');
+    var extra=cellLabel(cfg.src);
+    if(cfg.rot)extra+='・旋轉'+cfg.rot+'°';
+    if(cfg.flip)extra+='・左右翻轉';
+    s.innerHTML='<em style="background:'+f.color+'"></em>'+f.label+'（'+extra+'）';
+    legend.appendChild(s);
+  });
+  /* one clickable block per dieline cell; tags show which face(s) use it */
+  Object.keys(cells).forEach(function(id){
+    var assigned=FACE_ORDER.filter(function(k){return state.faceMap[k].src===id;});
+    var d=document.createElement('div');
+    d.className='region'+(assigned.length?'':' unassigned')+
+      (assigned.indexOf(state.selectedFace)>=0?' selected':'');
+    if(assigned.length)d.style.borderColor=faceByKey(assigned[0]).color;
+    if(assigned.length){
+      assigned.forEach(function(k,idx){
+        var tag=document.createElement('i');
+        tag.textContent=faceByKey(k).label+(state.faceMap[k].rot?' ↻'+state.faceMap[k].rot+'°':'')+
+          (state.faceMap[k].flip?' ⇄':'');
+        tag.style.background=faceByKey(k).color;
+        tag.style.top=(2+idx*23)+'px';
+        d.appendChild(tag);
+      });
+    }else{
+      var ctag=document.createElement('i');
+      ctag.className='celltag';
+      var cp=parseCell(id);
+      ctag.textContent=(state.layout==='standard'||state.layout==='wrap')
+        ?'第'+(cp.c+1)+'欄':cellLabel(id);
+      d.appendChild(ctag);
+    }
+    d.tabIndex=0;
+    d.setAttribute('role','button');
+    d.setAttribute('aria-label',cellLabel(id,true)+
+      (assigned.length?'，目前是'+assigned.map(function(k){return FACE_LABEL[k];}).join('、'):'，尚未指定')+
+      '；點選指定給'+FACE_LABEL[state.selectedFace]);
+    d.title='點選指定給「'+FACE_LABEL[state.selectedFace]+'」';
+    (function(cellKey){
+      d.addEventListener('click',function(){assignCell(cellKey);});
+      d.addEventListener('keydown',function(e){
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();assignCell(cellKey);}
+      });
+    })(id);
+    box.appendChild(d);
+    regionEls.push({el:d,cellId:id});
+  });
+  /* derived edge strips (wrap / single layouts) */
+  FACE_ORDER.forEach(function(k){
+    var g=regions[k];
+    if(!g||!g.derived)return;
+    var f=faceByKey(k);
+    var d=document.createElement('div');
+    d.className='region derived';
+    d.style.borderColor=f.color; d.style.borderStyle='dashed';
     var tag=document.createElement('i'); tag.textContent=f.label; tag.style.background=f.color;
     d.appendChild(tag); box.appendChild(d);
-    regionEls[f.key]=d;
-    var s=document.createElement('span');
-    s.innerHTML='<em style="background:'+f.color+'"></em>'+f.label+(g.derived?'（邊緣延伸）':'');
-    legend.appendChild(s);
+    regionEls.push({el:d,faceKey:k});
   });
   // draggable guide lines
   var labels=guideLabels(), guides=currentGuides();
@@ -964,16 +1116,20 @@ function boxDims(){
   var s=2.35/m;
   return {w:state.W*s,h:state.H*s,d:state.D*s};
 }
-function faceTexture(region,flip180){
+function faceTexture(region,rot,flipH){
   var iw=sourceImg.width, ih=sourceImg.height;
   var sx=region.x*iw, sy=region.y*ih, sw=Math.max(2,region.w*iw), sh=Math.max(2,region.h*ih);
   var scale=Math.min(1,1024/Math.max(sw,sh));
-  var cw=Math.max(4,Math.round(sw*scale)), ch=Math.max(4,Math.round(sh*scale));
+  var dw=Math.max(4,Math.round(sw*scale)), dh=Math.max(4,Math.round(sh*scale));
+  var swap=(rot===90||rot===270);
+  var cw=swap?dh:dw, ch=swap?dw:dh;
   var c=document.createElement('canvas');c.width=cw;c.height=ch;
   var x=c.getContext('2d');
   x.fillStyle='#ffffff';x.fillRect(0,0,cw,ch);
-  if(flip180){x.translate(cw,ch);x.rotate(Math.PI);}
-  x.drawImage(sourceImg,sx,sy,sw,sh,0,0,cw,ch);
+  x.translate(cw/2,ch/2);
+  if(rot)x.rotate(rot*Math.PI/180);
+  if(flipH)x.scale(-1,1);
+  x.drawImage(sourceImg,sx,sy,sw,sh,-dw/2,-dh/2,dw,dh);
   var t=new THREE.CanvasTexture(c);
   t.colorSpace=THREE.SRGBColorSpace;
   t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
@@ -983,8 +1139,8 @@ function buildBox(){
   var dims=boxDims(), regions=getRegions(), fin=FINISH[state.finish];
   faceTextures.forEach(function(t){t.dispose();}); faceTextures=[];
   var mats=FACES.map(function(f){
-    var flip=state.flip&&(f.key==='top'||f.key==='bottom')&&state.layout!=='single';
-    var tex=faceTexture(regions[f.key],flip);
+    var cfg=state.faceMap[f.key];
+    var tex=faceTexture(regions[f.key],cfg.rot,cfg.flip);
     faceTextures.push(tex);
     return new THREE.MeshPhysicalMaterial({
       map:tex,roughness:fin.roughness,metalness:fin.metalness,
@@ -1242,13 +1398,14 @@ wireDrop('dropDieline','fileDieline',function(file){
     $('dimDieline').textContent=img.width+' × '+img.height+' px';
     $('metaDieline').classList.add('show');
     renderOverlay();buildBox();
-    toast('展開圖已套用：直接拖曳框線對齊各面，再輸入長寬高');
+    toast('展開圖已套用：拖曳框線對齊摺線；面對錯位置時用「六面對應」自由指定');
     setTimeout(highlightAlign,350);
   });
 });
 $('clearDieline').addEventListener('click',function(){
   sourceImg=sampleCanvas;sourceIsSample=true;sourceURL=smallDataURL(sampleCanvas);
   state.manual=null;
+  resetFaceMap();renderFaceMap();
   $('metaDieline').classList.remove('show');
   renderOverlay();buildBox();toast('已換回範例包裝');
 });
@@ -1292,10 +1449,148 @@ function segWire(id,attr,cb){
       cb(b.dataset[attr]);
     });});
 }
+/* ---------------- six-face mapping UI ---------------- */
+function refreshFaceMap(){renderOverlay();buildBox();syncFaceMapUI();}
+function selectFace(k){
+  if(state.selectedFace===k){syncFaceMapUI();return;}
+  state.selectedFace=k;
+  renderOverlay();syncFaceMapUI();
+}
+function assignCell(id){
+  var k=state.selectedFace, cfg=state.faceMap[k];
+  if(cfg.src===id){toast(FACE_LABEL[k]+'已經是「'+cellLabel(id)+'」了');return;}
+  var others=FACE_ORDER.filter(function(o){return o!==k&&state.faceMap[o].src===id;});
+  var old=cfg.src, swapped=null;
+  cfg.src=id;
+  if(others.length===1&&parseCell(old)){
+    state.faceMap[others[0]].src=old;
+    swapped=others[0];
+  }
+  refreshFaceMap();
+  toast(FACE_LABEL[k]+' → '+cellLabel(id)+
+    (swapped?'（與'+FACE_LABEL[swapped]+'交換）':''));
+}
+function rotateFace(k){
+  var cfg=state.faceMap[k];
+  cfg.rot=(cfg.rot+90)%360;
+  state.selectedFace=k;
+  refreshFaceMap();
+  toast(FACE_LABEL[k]+'旋轉 '+cfg.rot+'°');
+}
+function flipFace(k){
+  var cfg=state.faceMap[k];
+  cfg.flip=!cfg.flip;
+  state.selectedFace=k;
+  refreshFaceMap();
+  toast(FACE_LABEL[k]+(cfg.flip?'已左右翻轉':'取消左右翻轉'));
+}
+function syncFaceMapUI(){
+  document.querySelectorAll('#faceRows .faceRow').forEach(function(row){
+    var k=row.dataset.face, cfg=state.faceMap[k];
+    row.classList.toggle('selected',k===state.selectedFace);
+    var sel=row.querySelector('select');
+    if(sel&&sel.value!==cfg.src)sel.value=cfg.src;
+    var rot=row.querySelector('.fmRot');
+    if(rot){rot.textContent='↻ '+cfg.rot+'°';
+      rot.setAttribute('aria-label',FACE_LABEL[k]+'旋轉，目前 '+cfg.rot+' 度，點選再轉 90 度');}
+    var fl=row.querySelector('.fmFlip');
+    if(fl)fl.setAttribute('aria-pressed',cfg.flip?'true':'false');
+  });
+  document.querySelectorAll('#alignFaces [data-face-chip]').forEach(function(b){
+    b.setAttribute('aria-pressed',b.dataset.faceChip===state.selectedFace?'true':'false');
+  });
+  var ar=$('alignRotate'), af=$('alignFlip'), scfg=state.faceMap[state.selectedFace];
+  if(ar)ar.textContent='↻ 旋轉'+FACE_LABEL[state.selectedFace]+'（'+scfg.rot+'°）';
+  if(af)af.setAttribute('aria-pressed',scfg.flip?'true':'false');
+  $('faceMapState').textContent='目前選取：'+FACE_LABEL[state.selectedFace]+
+    '（'+cellLabel(scfg.src)+(scfg.rot?'，旋轉 '+scfg.rot+'°':'')+
+    (scfg.flip?'，左右翻轉':'')+'）— 點展開圖任一區塊即可改指定給這一面';
+  $('btnFacePresetCommon').style.display=
+    (state.layout==='standard'&&state.flaps)?'':'none';
+}
+function renderFaceMap(){
+  var wrap=$('faceRows'); wrap.innerHTML='';
+  FACE_ORDER.forEach(function(k){
+    var f=faceByKey(k);
+    var row=document.createElement('div');
+    row.className='faceRow'; row.dataset.face=k;
+    var name=document.createElement('button');
+    name.type='button'; name.className='faceName';
+    name.innerHTML='<em style="background:'+f.color+'"></em>'+f.label;
+    name.setAttribute('aria-label','選取'+FACE_LABEL[k]+'，再點展開圖區塊指定');
+    name.addEventListener('click',function(){selectFace(k);});
+    var sel=document.createElement('select');
+    sel.setAttribute('aria-label',FACE_LABEL[k]+'對應的展開圖區塊');
+    sourceOptions(k).forEach(function(o){
+      var op=document.createElement('option');
+      op.value=o.value; op.textContent=o.label; sel.appendChild(op);
+    });
+    sel.value=state.faceMap[k].src;
+    sel.addEventListener('focus',function(){
+      if(state.selectedFace!==k)selectFace(k);});
+    sel.addEventListener('change',function(){
+      state.faceMap[k].src=sel.value;
+      state.selectedFace=k;
+      refreshFaceMap();
+      toast(FACE_LABEL[k]+' → '+cellLabel(sel.value));
+    });
+    var rot=document.createElement('button');
+    rot.type='button'; rot.className='fmBtn fmRot'; rot.textContent='↻ 0°';
+    rot.title='旋轉這一面（每次 90°）';
+    rot.addEventListener('click',function(){rotateFace(k);});
+    var fl=document.createElement('button');
+    fl.type='button'; fl.className='fmBtn fmFlip'; fl.textContent='⇄ 翻轉';
+    fl.title='左右翻轉這一面';
+    fl.setAttribute('aria-pressed','false');
+    fl.setAttribute('aria-label',FACE_LABEL[k]+'左右翻轉');
+    fl.addEventListener('click',function(){flipFace(k);});
+    row.appendChild(name); row.appendChild(sel);
+    row.appendChild(rot); row.appendChild(fl);
+    wrap.appendChild(row);
+  });
+  var chips=$('alignFaces'); chips.innerHTML='';
+  var lab=document.createElement('span');
+  lab.className='afLabel'; lab.textContent='要指定的面：';
+  chips.appendChild(lab);
+  FACE_ORDER.forEach(function(k){
+    var f=faceByKey(k);
+    var b=document.createElement('button');
+    b.type='button'; b.dataset.faceChip=k;
+    b.setAttribute('aria-pressed',k===state.selectedFace?'true':'false');
+    b.innerHTML='<span class="dot" style="background:'+f.color+'"></span>'+f.label;
+    b.addEventListener('click',function(){selectFace(k);});
+    chips.appendChild(b);
+  });
+  var ar=document.createElement('button');
+  ar.type='button'; ar.id='alignRotate';
+  ar.addEventListener('click',function(){rotateFace(state.selectedFace);});
+  chips.appendChild(ar);
+  var af=document.createElement('button');
+  af.type='button'; af.id='alignFlip'; af.textContent='⇄ 左右翻轉';
+  af.setAttribute('aria-pressed','false');
+  af.addEventListener('click',function(){flipFace(state.selectedFace);});
+  chips.appendChild(af);
+  syncFaceMapUI();
+}
+$('btnFaceReset').addEventListener('click',function(){
+  resetFaceMap(); refreshFaceMap();
+  toast('六面對應已回到預設');
+});
+$('btnFacePresetCommon').addEventListener('click',function(){
+  /* common colour-box dieline: front | side | back | side,
+     lid above the back panel (printed upside down), bottom below the front */
+  state.faceMap={
+    front:fm('c0r1'),right:fm('c1r1'),back:fm('c2r1'),left:fm('c3r1'),
+    top:fm('c2r0',180),bottom:fm('c0r2')};
+  refreshFaceMap();
+  toast('已套用常見彩盒版式：正面在最左、上蓋在背面 上方（旋轉 180°）。再拖曳框線對齊摺線即可');
+});
 segWire('layoutSeg','layout',function(v){
   state.layout=v;
   clearManual(true);
+  resetFaceMap();
   $('standardOpts').style.display=v==='standard'?'block':'none';
+  renderFaceMap();
   renderOverlay();buildBox();
 });
 /* manual guide line controls + enlarged align view */
@@ -1324,8 +1619,10 @@ document.addEventListener('keydown',function(e){
 segWire('finishSeg','finish',function(v){state.finish=v;buildBox();});
 segWire('pedestalSeg','pedestal',function(v){state.pedestal=v;buildPedestal();});
 
-$('optFlaps').addEventListener('change',function(e){state.flaps=e.target.checked;clearManual(true);renderOverlay();buildBox();});
-$('optFlip').addEventListener('change',function(e){state.flip=e.target.checked;buildBox();});
+$('optFlaps').addEventListener('change',function(e){
+  state.flaps=e.target.checked;clearManual(true);resetFaceMap();
+  renderFaceMap();renderOverlay();buildBox();
+});
 $('optProps').addEventListener('change',function(e){state.props=e.target.checked;propsGroup.visible=state.props;});
 
 var rebuildTimer=null;
@@ -1540,6 +1837,7 @@ function loop(now){
 }
 
 /* init */
+renderFaceMap();
 buildPedestal();
 buildBox();
 renderOverlay();
