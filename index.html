@@ -1168,9 +1168,9 @@ var SCENES={
   studio:{name:'預設攝影棚',desc:'<b>預設攝影棚</b>：之前的預設棚景——米白無縫背景牆、左右柔光箱與頂光，乾淨柔和、最能看清包裝本色。切換到其他場景後，點上方「預設攝影棚」卡片即可一鍵回到這裡。',
     bg:'#efece3',fog:'#e6dfd0',pedestal:'#ddd5c4',ring:'#c9a45c',ringGlow:'#8a6b2e',
     key:'#fff4e0',angle:-38,elev:52,fill:0.65,hemi:0.72,exposure:1.05,lightLabel:'主光角度'},
-  pure:{name:'純淨棚拍（無光影）',desc:'<b>純淨棚拍（無光影）</b>：原本的棚拍版——純色無縫背景、光線均勻平坦，沒有棚燈、光束與任何陰影，最適合檢查包裝本身的顏色和文字。此場景光線固定均勻，下方主光角度、陰影濃度與場景布景不作用；「光線強度」可整體調亮或調暗。',
+  pure:{name:'純淨棚拍（無光影）',desc:'<b>純淨棚拍（無光影）</b>：原本的棚拍版——純色無縫背景、光線均勻平坦，沒有棚燈、光束與任何陰影，亮度已校正到接近展開圖原色，最適合檢查包裝本身的顏色和文字。此場景光線固定均勻，下方主光角度、陰影濃度與場景布景不作用；「光線強度」可整體調亮或調暗。',
     bg:'#f4f2ec',fog:'#f4f2ec',pedestal:'#e7e2d6',ring:'#c4bba6',ringGlow:'#9a8f74',
-    key:'#ffffff',fillColor:'#ffffff',angle:-18,elev:55,fill:0.42,hemi:1.42,exposure:1.04,lightLabel:'主光角度'},
+    key:'#ffffff',fillColor:'#ffffff',angle:-18,elev:55,fill:0.35,hemi:2.75,exposure:1.04,lightLabel:'主光角度'},
   forest:{name:'森林系・玻璃溫室',desc:'<b>森林系・玻璃溫室</b>：木地板與苔蘚石階、四面玻璃牆外是層層樹林，樹冠與藤蔓垂在玻璃天花板下，陽光斜射進來在地板留下樹影。',
     bg:'#cfe3cf',fog:'#b9d2b4',pedestal:'#8d8a80',ring:'#7fb069',ringGlow:'#2e5d3a',
     key:'#fff2d8',angle:-38,elev:54,fill:0.5,hemi:0.62,exposure:1.08,lightLabel:'陽光角度'},
@@ -2183,11 +2183,24 @@ function applySceneStyle(key,announce){
   scene.background=new THREE.Color(env.bg);
   scene.fog=new THREE.Fog(new THREE.Color(env.fog),17,36);
   renderer.toneMappingExposure=env.exposure;
+  /* pure studio must show true packaging colours: the ACES filmic
+     curve used by the lit scenes greys whites and dulls saturated
+     reds, so switch tone mapping off there (and back on elsewhere) */
+  var wantTone=key==='pure'?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;
+  if(renderer.toneMapping!==wantTone){
+    renderer.toneMapping=wantTone;
+    scene.traverse(function(o){
+      if(!o.material)return;
+      (Array.isArray(o.material)?o.material:[o.material])
+        .forEach(function(m){m.needsUpdate=true;});
+    });
+  }
   pedestalMat.color.set(env.pedestal);
   ringMat.color.set(env.ring);
   ringMat.emissive.set(env.ringGlow);
-  hemi.color.set(env.bg);
-  hemi.groundColor.set(env.fog);
+  /* neutral white ambient in the pure studio, no beige tint on the box */
+  hemi.color.set(key==='pure'?'#ffffff':env.bg);
+  hemi.groundColor.set(key==='pure'?'#ffffff':env.fog);
   keyLight.color.set(env.key);
   fillLight.color.set(env.fillColor||'#eef2ff');
   /* pure studio: fixed even light, so angle / shadow / dressing
@@ -2240,14 +2253,16 @@ function updateLights(){
   var power=state.lightPower/100;
   var depth=state.shadowDepth/100;
   if(state.sceneStyle==='pure'){
-    /* flat, even illumination: strong ambient hemisphere, two weak
-       opposing directionals only so faces stay distinguishable,
-       no cast shadow, no contact blob, no rim */
+    /* flat, even illumination calibrated so the front/top faces land
+       near the artwork's true colour (diffuse = irradiance / PI, so
+       the hemisphere needs ~2.75, not ~1.4), two weak opposing
+       directionals only so faces stay distinguishable, no cast
+       shadow, no contact blob, no rim */
     keyLight.castShadow=false;
-    keyLight.intensity=0.42*power;
+    keyLight.intensity=0.35*power;
     fillLight.intensity=env.fill*power;
     fillLight.position.set(-Math.sin(az)*7,3.5,5.5);
-    hemi.intensity=env.hemi*(0.72+0.28*power);
+    hemi.intensity=env.hemi*(0.55+0.45*power);
     rimLight.intensity=0;
     contact.visible=false;
     return;
