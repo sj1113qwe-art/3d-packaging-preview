@@ -306,28 +306,28 @@
     <div class="dimgrid" id="dimGrid">
       <div class="dimfield">
         <label for="numW"><b>長</b>L</label>
-        <div class="inwrap"><input type="number" id="numW" value="10" min="0.5" max="200" step="0.1" inputmode="decimal" aria-label="長，單位公分"><span class="unit" data-unit-label>cm</span></div>
+        <div class="inwrap"><input type="number" id="numW" value="10" min="0.5" max="100" step="0.1" inputmode="decimal" aria-label="長，單位公分"><span class="unit" data-unit-label>cm</span></div>
         <div class="hint2">正面寬度</div>
       </div>
       <div class="dimfield">
         <label for="numD"><b>寬</b>W</label>
-        <div class="inwrap"><input type="number" id="numD" value="5" min="0.5" max="200" step="0.1" inputmode="decimal" aria-label="寬，單位公分"><span class="unit" data-unit-label>cm</span></div>
+        <div class="inwrap"><input type="number" id="numD" value="5" min="0.5" max="100" step="0.1" inputmode="decimal" aria-label="寬，單位公分"><span class="unit" data-unit-label>cm</span></div>
         <div class="hint2">側面深度</div>
       </div>
       <div class="dimfield">
         <label for="numH"><b>高</b>H</label>
-        <div class="inwrap"><input type="number" id="numH" value="14" min="0.5" max="200" step="0.1" inputmode="decimal" aria-label="高，單位公分"><span class="unit" data-unit-label>cm</span></div>
+        <div class="inwrap"><input type="number" id="numH" value="14" min="0.5" max="100" step="0.1" inputmode="decimal" aria-label="高，單位公分"><span class="unit" data-unit-label>cm</span></div>
         <div class="hint2">盒身高度</div>
       </div>
     </div>
     <p class="dimsum" id="dimSum">目前尺寸：<b>10 × 5 × 14 cm</b>（長 × 寬 × 高）</p>
     <div class="row"><label for="sizeW">長（正面）</label>
-      <input type="range" id="sizeW" min="1" max="60" step="0.1" value="10"><output id="outW">10 cm</output></div>
+      <input type="range" id="sizeW" min="1" max="100" step="0.1" value="10"><output id="outW">10 cm</output></div>
     <div class="row"><label for="sizeD">寬（側面）</label>
-      <input type="range" id="sizeD" min="0.5" max="60" step="0.1" value="5"><output id="outD">5 cm</output></div>
+      <input type="range" id="sizeD" min="0.5" max="100" step="0.1" value="5"><output id="outD">5 cm</output></div>
     <div class="row"><label for="sizeH">高</label>
-      <input type="range" id="sizeH" min="1" max="60" step="0.1" value="14"><output id="outH">14 cm</output></div>
-    <p class="note">也可以拉滑桿微調；輸入框可填 0.5–200 cm（或切換 mm 輸入），超出滑桿範圍的尺寸一樣會生效。</p>
+      <input type="range" id="sizeH" min="1" max="100" step="0.1" value="14"><output id="outH">14 cm</output></div>
+    <p class="note">也可以拉滑桿微調；長、寬、高每一邊最大值都是 100 cm；輸入框可填 0.5–100 cm（或切換 mm 輸入，最大值 1000 mm），滑桿也可拉到 100 cm。</p>
     <div class="seg c4" id="finishSeg" role="group" aria-label="表面處理">
       <button type="button" data-finish="matte" aria-pressed="true">霧面</button>
       <button type="button" data-finish="satin" aria-pressed="false">緞面</button>
@@ -1659,7 +1659,7 @@ function syncDims(){
 }
 function setDim(key,cm){
   if(!isFinite(cm))return;
-  state[key]=clamp(cm,0.5,200);
+  state[key]=clamp(cm,0.5,100);
   syncDims();
   scheduleRebuild();
 }
@@ -1676,10 +1676,10 @@ DIMS.forEach(function(d){
     var v=parseFloat(num.value);
     if(!isFinite(v)||v<=0){syncDims();toast(d.name+'請輸入大於 0 的數字');return;}
     var rawCm=state.unit==='mm'?v/10:v;
-    var cm=clamp(rawCm,0.5,200);
+    var cm=clamp(rawCm,0.5,100);
     if(cm!==state[d.key])setDim(d.key,cm);
     num.value=fmtDim(state[d.key]);
-    if(rawCm<0.5||rawCm>200)toast(d.name+'已調整為可接受範圍 '+fmtDim(cm)+' '+state.unit);
+    if(rawCm<0.5||rawCm>100)toast(d.name+'已調整為可接受範圍 '+fmtDim(cm)+' '+state.unit);
   }
   num.addEventListener('change',normalize);
   num.addEventListener('blur',normalize);
@@ -1693,8 +1693,8 @@ document.querySelectorAll('#unitSeg button').forEach(function(b){
     state.unit=b.dataset.unit;
     DIMS.forEach(function(d){
       var num=$(d.num);
-      if(state.unit==='mm'){num.min=5;num.max=2000;num.step=1;}
-      else{num.min=0.5;num.max=200;num.step=0.1;}
+      if(state.unit==='mm'){num.min=5;num.max=1000;num.step=1;}
+      else{num.min=0.5;num.max=100;num.step=0.1;}
     });
     syncDims();
   });
